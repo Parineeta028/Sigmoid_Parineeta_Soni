@@ -4,6 +4,7 @@ import joblib
 import pandas as pd
 from pathlib import Path
 from feature_engineering import prepare_features
+from fleet_capacity import estimate_bikes_needed
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -57,10 +58,20 @@ def answer_demand_question(question):
     predictions = model.predict(X)
 
     expected_demand = predictions.mean()
+    capacity = estimate_bikes_needed(
+    predicted_rentals_per_hour=expected_demand,
+    average_trip_minutes=30,
+    safety_buffer=0.15
+    )
 
     return (
-        f"Expected demand at {hour}:00 is approximately "
-        f"{expected_demand:.0f} rentals per hour."
+    f"Expected demand at {hour}:00 is approximately "
+    f"{expected_demand:.0f} rentals per hour.\n"
+    f"Estimated simultaneously occupied bikes: "
+    f"{capacity['estimated_occupied_bikes']}.\n"
+    f"Estimated bikes required with a 15% safety buffer: "
+    f"{capacity['estimated_bikes_required']}.\n"
+    f"Assumption: Average trip duration is 30 minutes."
     )
 
 if __name__ == "__main__":
